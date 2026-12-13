@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bad Debt Risk Scanner</title>
+<style>
+:root{--navy:#0b1b3a;--navy2:#13294f;--ink:#14213d;--teal:#2a9d8f;--coral:#e76f51;--gold:#e9c46a;--bg:#eef3f7;--card:#fff;--mute:#6b7a90;--line:#e3e9f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.hero{background:radial-gradient(1200px 400px at 85% -10%,#1d4e7a 0,transparent 60%),linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:26px 0 110px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-family:Cambria,Georgia,serif;font-size:22px;font-weight:700;letter-spacing:.2px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--teal),#3ac3b3);display:grid;place-items:center;box-shadow:0 6px 18px rgba(42,157,143,.45)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+h1{font-family:Cambria,Georgia,serif;font-size:40px;line-height:1.12;margin:46px 0 10px;max-width:700px}
+.sub{color:#b9c7dd;font-size:17px;max-width:620px;margin:0}
+.search{margin-top:-74px;background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(11,27,58,.18);padding:22px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{flex:1;min-width:240px;position:relative}
+.field svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.5}
+input{width:100%;font-size:20px;padding:16px 16px 16px 46px;border:2px solid var(--line);border-radius:12px;outline:none;font-family:inherit;color:var(--ink);letter-spacing:.5px}
+input:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(42,157,143,.15)}
+button.go{font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--teal),#23867a);border:0;border-radius:12px;padding:0 30px;min-height:58px;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(42,157,143,.35);transition:transform .15s}
+button.go:hover{transform:translateY(-1px)}button.go:disabled{opacity:.6;cursor:wait}
+.try{margin-top:14px;color:var(--mute);font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.try b{font-weight:600}
+.id{border:1px solid var(--line);background:#f6f9fb;border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;color:var(--ink)}
+.id:hover{border-color:var(--teal);background:#eaf7f5}
+#out{margin:26px 0 40px}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}h1{font-size:30px}}
+.card{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(11,27,58,.07)}
+.card h3{margin:0 0 14px;font-family:Cambria,Georgia,serif;font-size:18px}
+.verdict{text-align:center;position:relative;overflow:hidden}
+.verdict::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c,var(--teal))}
+.gauge{width:100%;max-width:340px;margin:6px auto 0;display:block}
+.pct{font-family:Cambria,Georgia,serif;font-size:54px;font-weight:700;margin-top:-62px;position:relative;color:var(--c)}
+.pcap{color:var(--mute);font-size:13px;margin-top:-4px}
+.badge{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:9px 18px;border-radius:999px;font-weight:700;font-size:16px;color:#fff;background:var(--c)}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff}
+.vtext{margin:14px auto 0;max-width:420px;color:#3b4a60;font-size:15px;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:#f3f7fa;border-radius:12px;padding:11px 6px}
+.stat b{display:block;font-family:Cambria,Georgia,serif;font-size:21px}
+.stat span{font-size:12px;color:var(--mute)}
+.prof{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{background:#f6f9fb;border-radius:11px;padding:10px 12px;min-width:0}
+.kv span{display:block;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.kv b{display:block;font-size:16px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv b.na{color:#a3afbf;font-weight:400}
+.cid{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--navy2),var(--teal));color:#fff;display:grid;place-items:center;font-weight:700}
+.cid small{color:var(--mute);display:block;font-size:12px}.cid b{font-size:19px;letter-spacing:.5px}
+.drv{margin-top:20px}
+.d{display:grid;grid-template-columns:230px 1fr 78px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.d:last-child{border:0}.dn{font-size:14.5px;font-weight:600}.dn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.bar{height:12px;background:#eef2f6;border-radius:99px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.dv{text-align:right;font-size:13px;font-weight:700}
+@media(max-width:700px){.d{grid-template-columns:1fr 70px}.bar{grid-column:1/3;order:3}}
+.scale{margin-top:26px}
+.sc{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,var(--teal) 0 60%,var(--gold) 60% 90%,var(--coral) 90% 100%)}
+.pin{position:absolute;top:-9px;width:4px;height:34px;background:var(--ink);border-radius:3px;transform:translateX(-2px);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.pin::after{content:"This customer";position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700}
+.sl{display:flex;margin-top:8px;font-size:12px;color:var(--mute)}
+.err{background:#fff4f1;border:1px solid #f6c9bc;color:#8a3a26;border-radius:14px;padding:18px 20px;font-size:16px}
+.skel{height:260px;border-radius:18px;background:linear-gradient(90deg,#e6edf3 25%,#f3f7fa 50%,#e6edf3 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.fade{animation:up .5s ease both}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.note{color:var(--mute);font-size:12.5px;line-height:1.5;max-width:900px;margin:0 auto 36px;text-align:center}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg></div>Bad Debt Risk Scanner</div>
+    <div class="chips"><span class="chip">Model: {{ model_name }}</span><span class="chip">Test AUC {{ auc }}</span><span class="chip">{{ n_customers }} customers</span></div>
+  </div>
+  <h1>Will this customer become a bad debt?</h1>
+  <p class="sub">Enter a Customer ID. The model reads the customer's credit record and returns the probability of bad debt, a risk band and the reasons behind it.</p>
+</div></div>
+
+<div class="wrap">
+  <form class="search" id="f" autocomplete="off">
+    <div class="row">
+      <div class="field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="cid" inputmode="numeric" placeholder="Customer ID, e.g. 2975536526" aria-label="Customer ID"></div>
+      <button class="go" id="btn" type="submit">Check customer</button>
+    </div>
+    <div class="try"><b>Try a sample (high, medium and low risk):</b><span id="samples" style="display:contents"></span></div>
+  </form>
+  <div id="out"></div>
+  <p class="note">The prediction is a statistical estimate from past customer data and supports, but does not replace, a credit decision. "Key drivers" show how much each feature moves this customer's risk compared with a typical customer. Decision threshold: {{ threshold }} probability.</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), out=$("#out");
+const COL={Low:"#2a9d8f",Medium:"#d9a62e",High:"#e76f51"};
+const pct=x=>(x*100).toFixed(1)+"%";
+function gauge(p,c){
+  const R=120,cx=150,cy=150,L=Math.PI*R, f=Math.min(p/0.5,1); // gauge scale 0-50%
+  return `<svg class="gauge" viewBox="0 0 300 175"><path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="#e8eef4" stroke-width="22" stroke-linecap="round"/>
+  <path id="arc" d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)" data-to="${L*(1-f)}"/>
+  <text x="26" y="172" font-size="11" fill="#6b7a90">0%</text><text x="258" y="172" font-size="11" fill="#6b7a90">50%+</text></svg>`;
+}
+function count(el,to){const t0=performance.now();(function s(t){const k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=(to*e*100).toFixed(1)+"%";if(k<1)requestAnimationFrame(s)})(t0)}
+function render(d){
+  const c=COL[d.risk_band], flag=d.flag_bad;
+  const head = flag ? "Bad debt predicted" : "No bad debt predicted";
+  const text = flag
+    ? `This customer's risk is above the decision threshold (${pct(d.threshold)}). Estimated probability of bad debt is ${d.times_average}x the portfolio average of ${pct(d.portfolio_rate)}.`
+    : `This customer's risk is below the decision threshold (${pct(d.threshold)}). Estimated probability of bad debt is ${d.times_average}x the portfolio average of ${pct(d.portfolio_rate)}.`;
+  const maxe=Math.max(...d.drivers.map(x=>Math.abs(x.effect)),1e-6);
+  const drivers=d.drivers.map(x=>{const up=x.effect>0,w=Math.abs(x.effect)/maxe*50;
+    return `<div class="d"><div class="dn">${x.label}<small>this customer: ${x.value===null?"not available":x.value} &nbsp;|&nbsp; typical: ${x.typical}</small></div>
+    <div class="bar"><i style="left:50%;width:0;background:${up?"#e76f51":"#2a9d8f"};${up?"":"transform:translateX(-100%);"}" data-w="${w}"></i><span style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#c5d0dc"></span></div>
+    <div class="dv" style="color:${up?"#e76f51":"#2a9d8f"}">${up?"+":""}${(x.effect*100).toFixed(1)} pts</div></div>`}).join("");
+  const prof=d.profile.map(x=>`<div class="kv"><span>${x.label}</span><b class="${x.value===null?"na":""}" title="${x.value??""}">${x.value===null?"not available":x.value}</b></div>`).join("");
+  const [lo,hi]=d.band_cutoffs, pos=Math.min(d.percentile,99.5);
+  out.innerHTML=`<div class="grid fade" style="--c:${c}">
+   <div class="card verdict">${gauge(d.prob_bad,c)}<div class="pct" id="pc">0.0%</div><div class="pcap">probability of bad debt</div>
+     <div class="badge"><span class="dot"></span>${d.risk_band} risk &middot; ${head}</div>
+     <p class="vtext">${text}</p>
+     <div class="stats"><div class="stat"><b>${d.times_average}x</b><span>vs portfolio average</span></div><div class="stat"><b>${d.percentile}%</b><span>of customers have lower risk</span></div><div class="stat"><b>${d.risk_band}</b><span>risk band</span></div></div></div>
+   <div class="card"><div class="cid"><div class="avatar">ID</div><div><small>Customer</small><b>${d.customer_id}</b></div></div>
+     <h3>Customer profile</h3><div class="prof">${prof}</div>
+     ${d.has_additional_info?"":'<p style="color:#8a6d1d;font-size:13px;margin:14px 0 0">No additional bureau record exists for this customer, so some fields are missing and the estimate is less certain.</p>'}</div>
+  </div>
+  <div class="card fade drv" style="margin-top:20px"><h3>Key drivers of this prediction</h3>
+    <div style="font-size:12.5px;color:#6b7a90;margin:-8px 0 6px">Change in this customer's bad-debt probability, versus a typical value for each feature. <span style="color:#e76f51;font-weight:700">Red raises risk</span>, <span style="color:#2a9d8f;font-weight:700">green lowers it</span>.</div>${drivers}
+    <div class="scale"><h3 style="margin-top:34px;margin-bottom:30px">Where this customer sits in the portfolio</h3><div class="sc"><div class="pin" id="pin" style="left:0%"></div></div>
+      <div class="sl"><span style="width:60%">Low risk (safest 60%)</span><span style="width:30%">Medium risk</span><span style="width:10%;text-align:right">High (riskiest 10%)</span></div></div>
+  </div>`;
+  requestAnimationFrame(()=>{ $("#arc").style.strokeDashoffset=$("#arc").dataset.to; count($("#pc"),d.prob_bad);
+    document.querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%"); $("#pin").style.left=pos+"%"; });
+}
+async function check(id){
+  id=String(id).trim(); if(!id) return;
+  const b=$("#btn"); b.disabled=true; out.innerHTML='<div class="skel"></div>';
+  try{
+    const r=await fetch("/api/customer/"+encodeURIComponent(id)); const d=await r.json();
+    if(r.ok) render(d); else out.innerHTML=`<div class="err fade"><b>Customer not found.</b> ${d.message||""} Check the ID and try again.</div>`;
+  }catch(e){ out.innerHTML=`<div class="err">Could not reach the scoring service. Is the app still running?</div>`; }
+  b.disabled=false;
+}
+$("#f").addEventListener("submit",e=>{e.preventDefault();check($("#cid").value)});
+fetch("/api/samples").then(r=>r.json()).then(d=>{$("#samples").innerHTML=d.ids.map(i=>`<span class="id">${i}</span>`).join("");
+  document.querySelectorAll(".id").forEach(e=>e.onclick=()=>{$("#cid").value=e.textContent;check(e.textContent)})});
+</script>
+</body></html>

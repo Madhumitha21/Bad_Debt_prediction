@@ -1,0 +1,6 @@
+.vs/ 
+.venv/ 
+__pycache__/ 
+*.pyc
+*.tar 
+*.tar 
