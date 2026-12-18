@@ -31,11 +31,10 @@ RUN adduser \
     appuser
 
 # Download dependencies as a separate step to take advantage of Docker's caching.
-# No pip cache mount: Railway cache ids are tied to one service id, which broke builds.
-# Leverage a bind mount to requirements.txt to avoid having to copy them into
-# into this layer.
-RUN --mount=type=bind,source=requirements.txt,target=requirements.txt \
-    python -m pip install --no-cache-dir -r requirements.txt
+# Railway does not allow bind mounts (and cache mounts need a service-specific id),
+# so copy requirements.txt into the image and install from it.
+COPY requirements.txt .
+RUN python -m pip install --no-cache-dir -r requirements.txt
 
 # Switch to the non-privileged user to run the application.
 USER appuser
